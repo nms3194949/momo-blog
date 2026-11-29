@@ -1,0 +1,222 @@
+---
+// ============================================================
+//  每日市場季節性（/daily/）
+//  資料：src/data/daily.json，由 Google Apps Script（Daily_Lab）每天自動 commit。
+//  數字在建置時寫進 HTML，搜尋引擎與 AI 不用執行 JavaScript 就讀得到。
+// ============================================================
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CtaBox from '../../components/CtaBox.astro';
+import { AUTHOR } from '../../site.config';
+import { absUrl, url } from '../../lib/posts';
+import daily from '../../data/daily.json';
+
+type Row = {
+  key: string; label: string; asOf: string; month: number; day: number; n: number;
+  mtd: number; histAvg: number; histMed: number; histWin: number;
+  rank: number; rankOf: number; pctile: number; status: string;
+  restAvg: number; restWin: number; fullAvg: number; fullWin: number;
+};
+type Vix = { key: string; label: string; asOf: string; month: number; vix: true; level: number; histLevel: number };
+
+const assets = daily.assets as (Row | Vix)[];
+const rows = assets.filter((a): a is Row => !('vix' in a));
+const vix = assets.find((a): a is Vix => 'vix' in a);
+const { start, end } = daily.year_range;
+
+// 分組顯示
+const GROUPS: { title: string; keys: string[] }[] = [
+  { title: '主要股市指數', keys: ['S&P 500', 'DJI', 'NASDAQ', 'NASDAQ100', 'Russell2000', 'TWII', '日經225', '韓國KOSPI', '德國DAX', '印度NTFY'] },
+  { title: '美股 11 大類股', keys: ['科技類股', '金融類股', '醫療保健類股', '非必需消費類股', '必需消費類股', '工業類股', '能源類股', '原材料類股', '公用事業類股', '不動產類股'] },
+  { title: '原物料', keys: ['GOLD'] },
+];
+const byKey = new Map(rows.map((r) => [r.key, r]));
+const groups = GROUPS.map((g) => ({ title: g.title, rows: g.keys.map((k) => byKey.get(k)).filter(Boolean) as Row[] }))
+  .filter((g) => g.rows.length);
+
+const lead = byKey.get('S&P 500') ?? rows[0];
+const month = lead?.month ?? 1;
+const asOf = lead?.asOf ?? '';
+const updatedDate = String(daily.updated).slice(0, 10);
+const pct = (x: number) => `${x > 0 ? '+' : ''}${x.toFixed(2)}%`;
+const cls = (x: number) => (x > 0 ? 'up' : x < 0 ? 'down' : '');
+const summary = (daily.summary as string[]).filter((s) => !s.startsWith('以上為歷史統計'));
+
+const pageTitle = `每日市場季節性：今天的市場比歷史同期快還是慢？（${asOf} 更新）`;
+const pageDesc = `${month} 月第 ${lead?.day} 個交易日，美股、台股、日韓、歐洲與美股 11 大類股的本月至今表現，對照 ${start}–${end} 年歷史同一天的平均報酬、勝率與今年排名。每日自動更新。`;
+
+const faq = [
+  {
+    q: '什麼是市場季節性？',
+    a: '季節性是指某些月份或月內某段時間，市場在歷史上反覆出現的平均走勢。例如許多市場在 12 月的歷史勝率較高。季節性只是統計規律，不保證每年都會發生。',
+  },
+  {
+    q: '「今年排第幾名」是怎麼算的？',
+    a: `把今年本月到今天的報酬，和 ${start}–${end} 年每一年「同一個交易日」的報酬放在一起比較，由高到低排名。排名越前面，代表今年這個月走得比歷史同期越快。前 25% 標示為「超前」，後 25% 標示為「落後」。`,
+  },
+  {
+    q: '「到月底歷史平均」代表什麼？',
+    a: '統計過去每一年，從本月同一個交易日到月底的報酬平均值，以及其中上漲年份的比例。這是歷史描述，不是對今年的預測。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    name: '每日市場季節性對照（MOMO雙贏策略）',
+    description: pageDesc,
+    url: absUrl('/daily/'),
+    inLanguage: 'zh-Hant-TW',
+    dateModified: updatedDate,
+    temporalCoverage: `${start}/${asOf}`,
+    creator: { '@id': absUrl('/about/#person') },
+    isAccessibleForFree: true,
+    variableMeasured: ['本月至今報酬', '歷史同日平均報酬', '歷史同日勝率', '今年歷史排名', '到月底歷史平均報酬'],
+    keywords: ['季節性', '月份效應', '美股', '台股', '類股輪動', '歷史勝率'],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+
+<BaseLayout title={pageTitle} description={pageDesc} jsonLd={jsonLd} modifiedTime={updatedDate}>
+  <article class="wrap article daily-page">
+    <header class="article-header">
+      <p class="eyebrow">MOMO 每日數據｜市場季節性</p>
+      <h1>今天的市場，<br />比歷史同期快還是慢？</h1>
+      <p class="muted">
+        資料日 <time datetime={asOf}>{asOf}</time>｜{month} 月第 {lead?.day} 個交易日｜歷史樣本 {start}–{end} 年｜作者 {AUTHOR.name}
+      </p>
+    </header>
+
+    <section class="daily-summary">
+      <h2>今日重點</h2>
+      <ul>
+        {summary.map((s) => <li>{s}</li>)}
+      </ul>
+    </section>
+
+    {
+      groups.map((g) => (
+        <section class="daily-group">
+          <h2>{g.title}</h2>
+          <div class="table-scroll">
+            <table class="daily-table">
+              <thead>
+                <tr>
+                  <th>標的</th>
+                  <th>本月至今</th>
+                  <th>今年排名</th>
+                  <th>歷史同日平均</th>
+                  <th>同日勝率</th>
+                  <th>到月底歷史平均</th>
+                </tr>
+              </thead>
+              <tbody>
+                {g.rows.map((r) => (
+                  <tr>
+                    <th scope="row">{r.label}</th>
+                    <td class={cls(r.mtd)}>{pct(r.mtd)}</td>
+                    <td>
+                      {r.rank}/{r.rankOf}{' '}
+                      <span class={`badge badge-${r.status === '超前' ? 'ahead' : r.status === '落後' ? 'behind' : 'normal'}`}>{r.status}</span>
+                    </td>
+                    <td class={cls(r.histAvg)}>{pct(r.histAvg)}</td>
+                    <td>{r.histWin}%</td>
+                    <td>
+                      <span class={cls(r.restAvg)}>{pct(r.restAvg)}</span>
+                      <small>（{r.restWin}% 上漲）</small>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {g.rows.some((r) => r.n < end - start + 1) && (
+            <p class="table-note">
+              樣本不足 {end - start + 1} 年的標的：
+              {g.rows.filter((r) => r.n < end - start + 1).map((r) => `${r.label} ${r.n} 年`).join('、')}。
+            </p>
+          )}
+        </section>
+      ))
+    }
+
+    {
+      vix && (
+        <section class="daily-group">
+          <h2>波動指數 VIX</h2>
+          <p>
+            VIX 目前 <strong>{vix.level}</strong>，{vix.month} 月歷史平均水準 {vix.histLevel}
+            {vix.level > vix.histLevel * 1.2 ? '，明顯偏高。' : vix.level < vix.histLevel * 0.8 ? '，偏低。' : '，接近常態。'}
+          </p>
+        </section>
+      )
+    }
+
+    <section class="prose daily-method">
+      <h2>計算方式</h2>
+      <ul>
+        <li><strong>本月至今</strong>：以上個月最後一個交易日收盤為基準，計算到資料日的報酬。</li>
+        <li><strong>歷史同日</strong>：{start}–{end} 年每一年本月「同一個交易日」的報酬；該年月份交易日較少時，以月底收盤計。</li>
+        <li><strong>今年排名</strong>：今年與歷年同日報酬由高到低排序。前 25% 為「超前」、後 25% 為「落後」。</li>
+        <li><strong>到月底歷史平均</strong>：歷年從同一個交易日到月底的平均報酬，以及上漲年份比例。</li>
+        <li>指數與類股價格為各交易所收盤價，日期以各市場當地交易日為準。類股以美股 11 大類股代表性指數型基金價格計算。</li>
+      </ul>
+      <p class="muted">以上為歷史統計整理，不代表未來表現，亦不構成任何商品推薦或投資建議。</p>
+    </section>
+
+    <CtaBox campaign="daily" />
+
+    <section class="faq">
+      <h2>常見問題</h2>
+      {
+        faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    <p class="muted daily-more">
+      延伸閱讀：<a href={url('/guide/')}>理財百科</a>・<a href={url('/')}>最新文章</a>
+    </p>
+  </article>
+</BaseLayout>
+
+<style>
+  .daily-summary { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px; margin: 20px 0 28px; }
+  .daily-summary h2 { margin: 0 0 8px; font-size: 18px; }
+  .daily-summary ul { margin: 0; padding-left: 1.2em; }
+  .daily-summary li { margin: 6px 0; line-height: 1.7; }
+  .daily-group { margin: 28px 0; }
+  .daily-group h2 { font-size: 18px; margin: 0 0 10px; }
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .daily-table { width: 100%; border-collapse: collapse; font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .daily-table th, .daily-table td { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--line); }
+  .daily-table thead th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--gold-bg); }
+  .daily-table th[scope='row'], .daily-table thead th:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); }
+  .daily-table thead th:first-child { background: var(--gold-bg); }
+  .daily-table tbody tr:last-child th, .daily-table tbody tr:last-child td { border-bottom: 0; }
+  .daily-table small { color: var(--muted); font-size: 12px; }
+  .up { color: #b3261e; }
+  .down { color: #1e7b3c; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .badge-ahead { background: #fde7e4; color: #b3261e; }
+  .badge-behind { background: #e3f2e7; color: #1e7b3c; }
+  .badge-normal { background: var(--gold-bg); color: var(--muted); }
+  .table-note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  .daily-method ul { padding-left: 1.2em; }
+  .daily-method li { margin: 6px 0; }
+  .daily-more { margin-top: 24px; }
+  @media (max-width: 560px) {
+    .daily-table { font-size: 13px; }
+    .daily-table th, .daily-table td { padding: 8px 8px; }
+    .badge { padding: 1px 6px; font-size: 11px; }
+  }
+</style>
