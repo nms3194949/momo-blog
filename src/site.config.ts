@@ -55,7 +55,7 @@ export const LINKS = {
   /** LINE 官方帳號頁（結構化資料 sameAs 用，讓 AI／搜尋引擎確認是同一人） */
   lineOA: 'https://page.line.me/028tuwbk',
   /** 方格子個人頁網址（有了再填，留空不輸出） */
-  vocus: '',
+  vocus: 'https://vocus.cc/salon/momo_82786',
 };
 
 /**
