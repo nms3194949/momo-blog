@@ -52,6 +52,10 @@ export const LINKS = {
   /** IG 帳號網址 */
   instagram: 'https://www.instagram.com/momo_82786/',
   threads: 'https://www.threads.net/@momo_82786',
+  /** LINE 官方帳號頁（結構化資料 sameAs 用，讓 AI／搜尋引擎確認是同一人） */
+  lineOA: 'https://page.line.me/028tuwbk',
+  /** 方格子個人頁網址（有了再填，留空不輸出） */
+  vocus: '',
 };
 
 /**

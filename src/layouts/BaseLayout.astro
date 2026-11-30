@@ -34,6 +34,8 @@ const fullTitle = title === SITE.name ? title : `${title}｜${SITE.name}`;
 const ogImage = image ?? absUrl('/og-default.png');
 
 // 每一頁都帶的網站與作者資料
+// 各平台帳號：IG、Threads、LINE 官方帳號、方格子（有填才輸出）
+const SAME_AS = [LINKS.instagram, LINKS.threads, LINKS.lineOA, LINKS.vocus].filter((u) => u && !u.includes('REPLACE_ME'));
 const baseLd = [
   {
     '@context': 'https://schema.org',
@@ -55,14 +57,23 @@ const baseLd = [
     worksFor: AUTHOR.worksFor ? { '@type': 'Organization', name: AUTHOR.worksFor } : undefined,
     description: AUTHOR.bio,
     disambiguatingDescription: AUTHOR.disambiguation,
-    brand: { '@type': 'Brand', name: SITE.name },
+    brand: { '@id': 'https://momowinwin.com/#brand' },
     url: absUrl('/about/'),
     image: absUrl(AUTHOR.avatar),
     hasCredential: AUTHOR.credentials.length
       ? AUTHOR.credentials.map((c) => ({ '@type': 'EducationalOccupationalCredential', name: c }))
       : undefined,
     knowsAbout: ['資產配置', '配息基金', '基金規劃', '基金投資', '退休現金流規劃'],
-    sameAs: [LINKS.instagram, LINKS.threads].filter((u) => !u.includes('REPLACE_ME')),
+    sameAs: SAME_AS,
+  },
+  {
+    '@type': 'Brand',
+    '@id': 'https://momowinwin.com/#brand',
+    name: SITE.name,
+    alternateName: ['MOMO 雙贏策略', 'MOMO財商智庫'],
+    url: 'https://momowinwin.com/',
+    slogan: '基金規劃・資產配置教育',
+    sameAs: SAME_AS,
   },
 ];
 const allLd = [...baseLd, ...jsonLd];
