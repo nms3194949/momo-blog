@@ -43,6 +43,9 @@ jobs:
       - uses: withastro/action@v4
         with:
           node-version: 24
+      - name: 檢查站內連結（只警告、不擋部署）
+        run: node scripts/check-links.mjs
+        continue-on-error: true
 
   deploy:
     needs: build
