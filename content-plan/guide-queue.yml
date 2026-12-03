@@ -55,7 +55,8 @@
   title: 退休每月想領 5 萬，要準備多少錢？
   category: 試算觀念
   tags: [現金規劃]
-  status: todo
+  status: scheduled
+  date: 2026-12-05T20:30:00+08:00
 
 - slug: bond-yield-and-price
   title: 殖利率上升，債券價格為什麼會下跌？
