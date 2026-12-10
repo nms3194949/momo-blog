@@ -69,7 +69,8 @@
   title: 緊急預備金要準備多少？放哪裡比較好？
   category: 常見疑問
   tags: [現金規劃]
-  status: todo
+  status: scheduled
+  date: 2026-12-12T20:30:00+08:00
 
 - slug: sequence-of-returns-risk
   title: 報酬順序風險是什麼？退休提領為什麼最怕一開始就大跌？
