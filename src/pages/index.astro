@@ -2,10 +2,11 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
 import { SITE, AUTHOR, LINKS, withUtm } from '../site.config';
-import { getPublishedPosts, url, tagPath, collectTags } from '../lib/posts';
+import { getPublishedPosts, getPublishedGuides, guidePath, url, tagPath, collectTags } from '../lib/posts';
 
 const posts = await getPublishedPosts();
 const tags = [...collectTags(posts).keys()].slice(0, 8);
+const guides = (await getPublishedGuides()).slice(0, 4);
 ---
 
 <BaseLayout title={SITE.name} description={SITE.description}>
@@ -29,6 +30,25 @@ const tags = [...collectTags(posts).keys()].slice(0, 8);
           {tags.map((t) => <a href={url(tagPath(t))}>#{t}</a>)}
         </nav>
       </div>
+    )
+  }
+
+  {
+    guides.length > 0 && (
+      <section class="wrap">
+        <h2 class="section-title">理財百科</h2>
+        <ul class="guide-list">
+          {guides.map((g) => (
+            <li>
+              <a href={url(guidePath(g))}>
+                <span class="guide-q">{g.data.title}</span>
+                <span class="guide-a">{g.data.description}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="more-link"><a href={url('/guide/')}>看全部理財百科 →</a></p>
+      </section>
     )
   }
 

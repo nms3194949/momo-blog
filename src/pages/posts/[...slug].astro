@@ -8,6 +8,8 @@ import PostCard from '../../components/PostCard.astro';
 import { SITE, AUTHOR, AUTHOR_TAGLINE } from '../../site.config';
 import {
   getPublishedPosts,
+  getPublishedGuides,
+  guidePath,
   url,
   absUrl,
   postPath,
@@ -49,6 +51,21 @@ const related = all
   .sort((a, b) => b.score - a.score || b.p.data.date.getTime() - a.p.data.date.getTime())
   .slice(0, 3)
   .map((x) => x.p);
+
+// 延伸閱讀・理財百科：同標籤（×2）＋百科關鍵字出現在文章裡的次數，取前 3 篇
+const guides = await getPublishedGuides();
+const postText = `${data.title} ${data.summary ?? ''} ${post.body ?? ''}`;
+const relatedGuides = guides
+  .map((g) => ({
+    g,
+    score:
+      g.data.tags.filter((t) => data.tags.includes(t)).length * 2 +
+      (g.data.keywords ?? []).filter((k) => k && postText.includes(k)).length,
+  }))
+  .filter((x) => x.score > 0)
+  .sort((a, b) => b.score - a.score || b.g.data.date.getTime() - a.g.data.date.getTime())
+  .slice(0, 3)
+  .map((x) => x.g);
 
 // ── 結構化資料（AI 與 Google 讀這段來理解文章） ──
 const jsonLd: Record<string, unknown>[] = [
@@ -178,6 +195,24 @@ if (data.faq.length) {
       </ul>
     )}
   </article>
+
+  {
+    relatedGuides.length > 0 && (
+      <section class="wrap related">
+        <h2>延伸閱讀・理財百科</h2>
+        <ul class="guide-list">
+          {relatedGuides.map((g) => (
+            <li>
+              <a href={url(guidePath(g))}>
+                <span class="guide-q">{g.data.title}</span>
+                <span class="guide-a">{g.data.description}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
 
   {
     related.length > 0 && (
