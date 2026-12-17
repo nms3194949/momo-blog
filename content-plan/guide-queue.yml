@@ -83,7 +83,8 @@
   title: 月配息基金是什麼？適合哪些人？
   category: 常見疑問
   tags: [配息基金]
-  status: todo
+  status: scheduled
+  date: 2026-12-19T20:30:00+08:00
 
 - slug: rebalancing
   title: 再平衡是什麼？多久做一次比較好？
