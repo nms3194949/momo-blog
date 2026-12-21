@@ -90,7 +90,8 @@
   title: 再平衡是什麼？多久做一次比較好？
   category: 名詞解釋
   tags: [資產配置]
-  status: todo
+  status: scheduled
+  date: 2026-12-23T20:30:00+08:00
 
 - slug: core-satellite
   title: 核心衛星配置是什麼？
