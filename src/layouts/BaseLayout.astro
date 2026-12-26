@@ -102,6 +102,11 @@ const allLd = [...baseLd, ...jsonLd];
     {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
     <meta name="twitter:card" content="summary_large_image" />
 
+    {/* 字型與手感設定放在網域根目錄（nms3194949.github.io），三個網站共用，換站不用重新下載 */}
+    <link rel="preload" href="/assets/fonts/serif-800-0.v1.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/assets/momo-base.css" />
+    <link rel="stylesheet" href="/assets/momo-serif.css" />
+
     <link rel="icon" href={url('/favicon.ico')} sizes="48x48" />
     <link rel="icon" href={url('/icon-192.png')} type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
@@ -113,13 +118,19 @@ const allLd = [...baseLd, ...jsonLd];
     {
       ANALYTICS.ga4Id && (
         <>
-          <script async src={`https://www.googletagmanager.com/gtag/js?id=${ANALYTICS.ga4Id}`} />
           <script is:inline define:vars={{ gaId: ANALYTICS.ga4Id }}>
             window.dataLayer = window.dataLayer || [];
             function gtag() { dataLayer.push(arguments); }
             window.gtag = gtag;
             gtag('js', new Date());
             gtag('config', gaId);
+            // 統計程式等頁面畫完再下載，不跟文章搶時間；先發生的事件會排隊，載入後一起送出
+            window.addEventListener('load', function () {
+              var s = document.createElement('script');
+              s.async = true;
+              s.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
+              document.head.appendChild(s);
+            });
             // 追蹤導流點擊：LINE、IG、Threads
             document.addEventListener('click', function (e) {
               var a = e.target.closest && e.target.closest('a[href]');
@@ -168,5 +179,21 @@ const allLd = [...baseLd, ...jsonLd];
 
     <Footer />
     <StickyBar />
+    <script is:inline>
+      // 手指一碰到站內連結就先抓下一頁，放開時多半已經下載好；有這個監聽，iOS 的按壓變淡效果才會作用
+      (function () {
+        var seen = {}, c = navigator.connection, save = c && c.saveData;
+        function warm(e) {
+          var a = !save && e.target.closest && e.target.closest('a[href]');
+          if (!a || a.origin !== location.origin || a.hasAttribute('download')) return;
+          var p = a.pathname;
+          if (p === location.pathname || seen[p] || !/(\/|\.html?)$/.test(p)) return;
+          seen[p] = 1;
+          fetch(p + a.search, { credentials: 'same-origin' }).catch(function () {});
+        }
+        document.addEventListener('touchstart', warm, { passive: true, capture: true });
+        document.addEventListener('mouseover', warm, { passive: true });
+      })();
+    </script>
   </body>
 </html>

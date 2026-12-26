@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;800&display=swap');
+/* 標題字型由 BaseLayout 載入（momowinwin.com 自己的 /assets/momo-serif.css，三個網站共用） */
 
 /* ── 品牌色：霧面米白 × 深海軍藍 × 香檳金 ── */
 :root {
@@ -185,3 +185,9 @@ a { color: inherit; }
 .guide-list time { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
 .more-link { margin: 12px 0 0; text-align: right; font-size: 14px; }
 .more-link a { color: var(--gold, #a88a3d); text-decoration: none; font-weight: 700; }
+
+/* 手機：固定在上下的列不用毛玻璃（底色本來就有 92–96% 不透明，幾乎看不出差別），捲動時不必每一格重算模糊 */
+@media (max-width: 820px) {
+  .site-header { backdrop-filter: none; background: rgba(246,241,231,.985); }
+  .sticky-bar { backdrop-filter: none; background: rgba(255,253,248,.985); }
+}

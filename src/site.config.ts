@@ -42,6 +42,8 @@ export const AUTHOR = {
   ] as string[],
   /** 作者大頭照，放在 public/ 底下 */
   avatar: '/avatar.png',
+  /** 頁面上顯示的小張頭像（96px 以內），原圖 2.2 MB 只留給搜尋引擎的作者資料 */
+  avatarSmall: '/avatar-288.webp',
 };
 
 export const LINKS = {
