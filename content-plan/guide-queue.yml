@@ -111,7 +111,8 @@
   title: 基金淨值是什麼？淨值越低就越便宜嗎？
   category: 名詞解釋
   tags: [投資觀念]
-  status: todo
+  status: scheduled
+  date: 2027-01-02T20:30:00+08:00
 
 - slug: equity-vs-bond-fund
   title: 股票型和債券型基金差在哪？在組合裡怎麼分工？
